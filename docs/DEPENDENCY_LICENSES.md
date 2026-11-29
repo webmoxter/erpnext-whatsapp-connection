@@ -26,3 +26,8 @@ contents. Chromium is distributed under BSD-style and component-specific
 licenses; Liberation fonts use the SIL Open Font License. Debian package
 copyright/license files remain in that test image. The browser harness uses
 Frappe's existing websockets dependency; it adds no application Python package.
+
+The v0.1.6 patch declares the already-required ERPNext 16 application in Bench
+metadata. It adds no PyPI or gateway package and changes no dependency lockfile.
+The existing Frappe/ERPNext major-version compatibility and gateway license
+inventory are unchanged.

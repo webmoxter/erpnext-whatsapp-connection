@@ -2,6 +2,18 @@
 
 This project follows Semantic Versioning.
 
+## 0.1.6
+
+- Declare ERPNext 16 as a Bench application dependency, matching the existing
+  `required_apps` hook and retaining the Frappe 16 range.
+- Add a site-independent AST/TOML dependency contract regression test.
+- Refresh signed-tag installation examples, persistent gateway and pairing
+  guidance, and targeted Role Profile access instructions.
+- Run CI and publication on standard GitHub-hosted Ubuntu runners for this
+  public repository. Require all three checks on the exact release commit.
+- No document/report sending, permission, provider or consumer-adapter behavior
+  changes. No automatic sending, reminders or group-copy enablement.
+
 ## 0.1.5 — release preparation
 
 - Add opt-in, company-specific Linked Device group copies and joined-group

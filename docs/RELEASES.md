@@ -2,9 +2,16 @@
 
 Production releases use signed annotated tags named `vMAJOR.MINOR.PATCH`.
 
+CI and publication use separate jobs on standard GitHub-hosted Ubuntu runners.
+Before signing, verify that **Frappe application contract**, **Gateway tests**
+and **Real Frappe ERPNext installation** all succeeded on the exact commit on
+`main`. The release signer creates the annotated tag outside Actions and pushes
+it to start publication. See [CI](CI.md).
+
 The release workflow:
 
-1. verifies the tag against `release/trusted-release-signers`;
+1. verifies the tag against `release/trusted-release-signers` and requires the
+   three successful exact-commit CI checks;
 2. reruns Python, repository, gateway, syntax, package, and secret checks;
 3. builds the Python wheel, source distribution, and tagged source archive;
 4. publishes the gateway under a unique semantic version and source-commit tag;
@@ -16,4 +23,5 @@ tag and assets and generates a release attestation. A release fails closed if th
 tag or image identity was previously used.
 
 Consumers must verify the GitHub release attestation, manifest commit, artifact
-checksums, and gateway digest before installation.
+checksums, and gateway digest before installation. The [installation guide](INSTALLATION.md)
+includes the commands.

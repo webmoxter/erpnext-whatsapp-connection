@@ -11,3 +11,9 @@ numbers, credentials, QR payloads, PDF bytes, or authentication state.
 
 Public releases require a clean secret-history scan, dependency-license review,
 tests, tagged immutable artifacts, and security documentation.
+
+Use standard GitHub-hosted Ubuntu runners for CI and release publication while
+this repository is public. See [CI](docs/CI.md) for the three required checks.
+Sign only the exact commit that passed all three. Preserve disposable-site
+acceptance, trusted signing, unique image identity and immutable releases.
+Keep production access and the release signing key outside CI.

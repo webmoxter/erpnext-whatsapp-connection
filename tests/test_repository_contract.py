@@ -14,7 +14,7 @@ class RepositoryContractTest(unittest.TestCase):
     def test_stable_release_contract_is_present(self):
         version = (ROOT / "erpnext_whatsapp_connection" / "__init__.py").read_text()
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text()
-        self.assertIn('__version__ = "0.1.5"', version)
+        self.assertIn('__version__ = "0.1.6"', version)
         self.assertIn("isImmutable", workflow)
         self.assertIn("verify-release-tag.sh", workflow)
         self.assertIn("release-manifest.json", workflow)
@@ -25,6 +25,7 @@ class RepositoryContractTest(unittest.TestCase):
         self.assertIn("corepack prepare pnpm@11.19.0 --activate", workflow)
         self.assertIn("pnpm install --frozen-lockfile --ignore-scripts", workflow)
         self.assertIn("Require exact-commit CI provenance", workflow)
+        self.assertIn("runs-on: ubuntu-24.04", workflow)
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("SOURCE_COMMIT", workflow)
         self.assertIn("python scripts/scan-public-history.py", workflow)
