@@ -213,7 +213,8 @@ def setup_documents():
         leaves[doctype] = fixture_tree_leaf(doctype, field, parent_field, name)
     if not frappe.db.exists('UOM', 'Unit'):
         frappe.get_doc({'doctype':'UOM', 'uom_name':'Unit'}).insert(ignore_permissions=True)
-    today = date.today()
+    posting_datetime = frappe.utils.now_datetime()
+    today = posting_datetime.date()
     if not frappe.db.exists('Fiscal Year', str(today.year)):
         frappe.get_doc({'doctype':'Fiscal Year', 'year':str(today.year),
             'year_start_date':date(today.year,1,1), 'year_end_date':date(today.year,12,31)}).insert(ignore_permissions=True)
@@ -229,7 +230,8 @@ def setup_documents():
     price_list = frappe.get_doc({'doctype':'Price List', 'price_list_name':'Synthetic delivery prices',
         'currency':company.default_currency, 'selling':1, 'buying':0, 'enabled':1}).insert(ignore_permissions=True)
     invoice = frappe.get_doc({'doctype':'Sales Invoice', 'company':company.name, 'customer':customer.name,
-        'posting_date':today, 'due_date':today, 'currency':company.default_currency,
+        'set_posting_time':1, 'posting_date':today, 'posting_time':posting_datetime.time(),
+        'due_date':today, 'currency':company.default_currency,
         'conversion_rate':1, 'selling_price_list':price_list.name,
         'price_list_currency':price_list.currency, 'plc_conversion_rate':1,
         'debit_to':company.default_receivable_account,
@@ -391,7 +393,7 @@ def validate():
                     for action in ('create','write','submit','cancel','delete'))
                 report_filters = {'company':company.name,
                     'party':[customer.name], 'party_type':'Customer',
-                    'report_date':str(date.today()), 'ageing_based_on':'Due Date', 'range':'30, 60, 90, 120'}
+                    'report_date':str(invoice.posting_date), 'ageing_based_on':'Due Date', 'range':'30, 60, 90, 120'}
                 normalized = api._validate_report('Accounts Receivable', report_filters)[1]
                 from erpnext.accounts.report.accounts_receivable.accounts_receivable import ReceivablePayableReport
                 native_report = ReceivablePayableReport(normalized)
