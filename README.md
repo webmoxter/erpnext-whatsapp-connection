@@ -33,7 +33,7 @@ and a machine-readable release manifest form the supported supply-chain contract
 The Frappe app decides whether the current user may read, print, and send a
 record. The private gateway has no public TCP port and only accepts signed
 requests over a Unix-domain socket. Credentials and linked-device state never
-enter the Frappe database, Git repository, normal site backup, or PDF payload. Persist gateway authentication and state;
+enter the Frappe database, Git repository, normal site backup, or PDF payload. Persist gateway authentication and state and
 mount separate protected HMAC and authentication-encryption key files. Pair each
 new Linked Device site separately with its owner's QR scan. Installing the app
 never enables document-triggered sends, reminders or group copies automatically.
@@ -42,9 +42,10 @@ An enabled transport is not proof of a paired or connected account.
 ## Installation
 
 ```sh
+: "${SITE:?Set SITE to the selected site name}"
 bench get-app --branch v0.1.6 https://github.com/webmoxter/erpnext-whatsapp-connection
-bench --site your-site.example install-app erpnext_whatsapp_connection
-bench --site your-site.example migrate
+bench --site "$SITE" install-app erpnext_whatsapp_connection
+bench --site "$SITE" migrate
 ```
 
 Before installation, verify the signed tag, immutable release attestation and
@@ -63,9 +64,8 @@ pin the gateway by digest from `release-manifest.json`, and follow
 See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md),
 [`docs/RELEASES.md`](docs/RELEASES.md), and [`CHANGELOG.md`](CHANGELOG.md).
 
-Company copies and their current evidence/release limits are described in
-[`docs/GROUP_COPIES.md`](docs/GROUP_COPIES.md). Self-hosted GCP test and separate release runner setup is
-documented in [`docs/SELF_HOSTED_CI.md`](docs/SELF_HOSTED_CI.md).
+See [company group copies](docs/GROUP_COPIES.md) for behavior and acceptance
+evidence, and [CI](docs/CI.md) for the required checks on the release commit.
 
 ## License and provider notice
 

@@ -2,11 +2,11 @@
 
 Production releases use signed annotated tags named `vMAJOR.MINOR.PATCH`.
 
-The release workflow runs on the separate self-hosted release lane described in
-[SELF_HOSTED_CI.md](SELF_HOSTED_CI.md), not on GitHub-hosted compute or the
-ordinary test runner. Before signing, require successful checks for **Frappe
-application contract**, **Gateway tests**, and **Real Frappe ERPNext installation**
-on the exact source commit. An unavailable runner is a blocker, not an exemption.
+CI and publication use separate jobs on standard GitHub-hosted Ubuntu runners.
+Before signing, verify that **Frappe application contract**, **Gateway tests**
+and **Real Frappe ERPNext installation** all succeeded on the exact commit on
+`main`. The release signer creates the annotated tag outside Actions and pushes
+it to start publication. See [CI](CI.md).
 
 The release workflow:
 
@@ -23,4 +23,5 @@ tag and assets and generates a release attestation. A release fails closed if th
 tag or image identity was previously used.
 
 Consumers must verify the GitHub release attestation, manifest commit, artifact
-checksums, and gateway digest before installation.
+checksums, and gateway digest before installation. The [installation guide](INSTALLATION.md)
+includes the commands.

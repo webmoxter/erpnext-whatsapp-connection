@@ -15,8 +15,7 @@ concurrency:
 jobs:
   frappe_contract:
     name: Frappe application contract
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux, x64, gcp, whatsapp-ci]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -34,8 +33,7 @@ jobs:
 
   gateway:
     name: Gateway tests
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux, x64, gcp, whatsapp-ci]
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -54,8 +52,7 @@ jobs:
 
   integration:
     name: Real Frappe ERPNext installation
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux, x64, gcp, whatsapp-ci]
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       ADDON_IMAGE: erpnext-whatsapp-connection:ci-${{ github.sha }}

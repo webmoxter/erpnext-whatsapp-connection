@@ -12,9 +12,8 @@ numbers, credentials, QR payloads, PDF bytes, or authentication state.
 Public releases require a clean secret-history scan, dependency-license review,
 tests, tagged immutable artifacts, and security documentation.
 
-Run ordinary CI on the authorized self-hosted test lane and publication on the
-separate trusted self-hosted release lane documented in docs/SELF_HOSTED_CI.md.
-Do not consume GitHub-hosted runner minutes. Preserve all three named
-exact-commit CI checks, real disposable-site acceptance, trusted signing,
-unique image identity and immutable release controls. No production deployment
-or bypass is permitted if a runner or required check is unavailable.
+Use standard GitHub-hosted Ubuntu runners for CI and release publication while
+this repository is public. See [CI](docs/CI.md) for the three required checks.
+Sign only the exact commit that passed all three. Preserve disposable-site
+acceptance, trusted signing, unique image identity and immutable releases.
+Keep production access and the release signing key outside CI.
