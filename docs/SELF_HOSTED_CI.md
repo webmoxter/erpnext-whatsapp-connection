@@ -25,10 +25,38 @@ on the self-hosted lane; missing fork validation is not a passing check.
 The three ordinary jobs may queue sequentially on a single runner. Docker
 projects remain unique to run/attempt, with guarded project-scoped cleanup;
 never prune another project's volumes, stop an existing repository's runner,
-or run the tests against live sites. The production release workflow and its
-signing, exact-commit CI, token and immutable publication controls are unchanged.
-Do not assign publication privileges to this ordinary test lane.
+or run the tests against live sites. Do not assign publication privileges to this ordinary test lane. No
+GitHub-hosted runner is required for ordinary CI or release publication.
 
 Before declaring CI ready, verify the service is online for **this repository**,
 all selected checks actually execute, and the real Frappe integration passes.
 Workflow labels alone are not evidence of a registered/working runner.
+
+## Separate release runner
+
+The publication workflow requires all of `self-hosted`, `linux`, `x64`, `gcp`
+and `whatsapp-release`. Do not add this label to the ordinary test runner.
+Use a separate isolated, repository-authorized Linux x64 runner on an approved
+non-production CI host, preferably a fresh ephemeral machine for each release.
+Provision Git, Docker with Buildx, Compose, GitHub CLI, jq, curl, SSH signature
+verification tools, and Python/Node setup-action prerequisites. Never share a
+Docker daemon or writable workspace with untrusted builds or a production host.
+
+Because the repository is public, runner labels alone are not a security
+boundary. Restrict privileged runner access to the trusted release workflow
+where supported, register it only for a reviewed, authorized release, and
+do not execute untrusted PRs or arbitrary branch jobs on it. Keep signing keys
+with the authorized signer, outside the runner. Use only the workflow-scoped
+GitHub token for publication; never embed a PAT or credential in the repository.
+Remove the dedicated release runner after publication and verification.
+
+First run all three mandatory ordinary CI jobs on the exact release source
+commit. A missing, queued, cancelled or failed check is a blocker. Only then
+may the authorized signer create a signed annotated tag and trigger the
+existing immutable release workflow. No check may be substituted by a manual
+success status or skipped to accommodate unavailable runners. The release lane
+reruns the release checks and creates a fresh versioned, digest-pinned image,
+manifest and immutable release. If the release runner is unavailable, stop
+without publishing. GitHub remains the source repository, check-result record,
+workflow coordinator, registry and immutable release host; compute runs on
+self-hosted infrastructure, not GitHub-hosted runners.

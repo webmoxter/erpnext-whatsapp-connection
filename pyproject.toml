@@ -20,6 +20,7 @@ Source = "https://github.com/webmoxter/erpnext-whatsapp-connection"
 
 [tool.bench.frappe-dependencies]
 frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
 
 [tool.ruff]
 line-length = 110

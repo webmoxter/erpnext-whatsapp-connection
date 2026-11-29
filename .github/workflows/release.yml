@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # Publication must not use the ordinary test lane or a hosted runner.
+    runs-on: [self-hosted, linux, x64, gcp, whatsapp-release]
     timeout-minutes: 30
     env:
       TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -28,6 +29,10 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
       - name: Verify signed release identity
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,10 +59,6 @@ jobs:
               '.check_runs | any(.name == $name and .conclusion == "success")' \
               <<<"$checks" >/dev/null
           done
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-          cache: pip
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
