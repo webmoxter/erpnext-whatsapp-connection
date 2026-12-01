@@ -2,6 +2,13 @@
 
 Production releases use signed annotated tags named `vMAJOR.MINOR.PATCH`.
 
+The additional release signer approved on 2026-12-01 has fingerprint
+`SHA256:QMMEwqkKBptpbFxCLS250v34eDZjJP7wTmreu16xEVU`.
+The previous public signer remains trusted so historical releases can still be
+verified. No private key is included in the repository or CI. Consumers adding
+a signer must verify its fingerprint through independently authenticated access;
+a new key's signature alone is not evidence that the key should be trusted.
+
 CI and publication use separate jobs on standard GitHub-hosted Ubuntu runners.
 Before signing, verify that **Frappe application contract**, **Gateway tests**
 and **Real Frappe ERPNext installation** all succeeded on the exact commit on
