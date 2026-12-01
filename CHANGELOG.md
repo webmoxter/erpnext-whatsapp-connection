@@ -2,6 +2,15 @@
 
 This project follows Semantic Versioning.
 
+## 0.1.7
+
+- Wait up to 20 seconds for a linked-device connection to open before sending
+  an individual delivery after a reconnect. Pairing remains asynchronous.
+- Fail without sending on timeout, a QR requirement or authentication failure;
+  remove readiness listeners on every completion path.
+- Add isolated reconnect, timeout, tenant-boundary and no-duplicate-part tests.
+- No dependency, document/report permission, automatic retry or group changes.
+
 ## 0.1.6
 
 - Declare ERPNext 16 as a Bench application dependency, matching the existing

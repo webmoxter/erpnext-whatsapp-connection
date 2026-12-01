@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import pino from 'pino';
 import QRCode from 'qrcode';
 import makeWASocket, { DisconnectReason, fetchLatestWaWebVersion, jidNormalizedUser } from 'baileys';
@@ -36,10 +37,12 @@ function statusKey(tenant, provider) {
 }
 
 export class WhatsAppGateway {
-  constructor({ store, throttleMs = 10_000, logger = silentLogger }) {
+  constructor({ store, throttleMs = 10_000, logger = silentLogger, connectionTimeoutMs = 20_000 }) {
     this.store = store;
     this.sessions = new Map();
     this.statuses = new Map();
+    this.connectionEvents = new EventEmitter();
+    this.connectionTimeoutMs = connectionTimeoutMs;
     this.queue = new SequentialQueue(throttleMs);
     this.logger = logger;
   }
@@ -72,6 +75,7 @@ export class WhatsAppGateway {
       next.qr_generated_at = '';
     }
     this.statuses.set(key, next);
+    this.connectionEvents.emit(key);
     this.logger.info(
       { event: 'connection_status', tenant_id: tenant, provider: next.provider, status, connected: Boolean(next.connected), error: next.last_error || undefined },
       'WhatsApp gateway status changed',
@@ -225,8 +229,34 @@ export class WhatsAppGateway {
     return ids;
   }
 
+  async waitForBaileysConnection(tenant) {
+    if (this.sessions.get(tenant)?.socket && this.status(tenant).connected) return;
+    // connect() starts the handshake and returns early so pairing can show its
+    // QR. A delivery must wait for the separate connection-open event.
+    await this.connect(tenant, 'Baileys');
+    const key = statusKey(tenant, 'Baileys');
+    await new Promise((resolve, reject) => {
+      let timer;
+      const finish = (error) => {
+        clearTimeout(timer);
+        this.connectionEvents.off(key, check);
+        if (error) reject(error); else resolve();
+      };
+      const check = () => {
+        const state = this.status(tenant);
+        if (state.connected && this.sessions.get(tenant)?.socket) return finish();
+        if (['QR Ready', 'Authentication expired', 'Disconnected', 'Error'].includes(state.status)) {
+          finish(new Error('WhatsApp linked device needs reconnection. Nothing was sent.'));
+        }
+      };
+      timer = setTimeout(() => finish(new Error('WhatsApp connection timed out. Nothing was sent; retry after the device is connected.')), this.connectionTimeoutMs);
+      this.connectionEvents.on(key, check);
+      check(); // Covers a connection-open event during setup.
+    });
+  }
+
   async sendBaileys(tenant, number, text, pdfs) {
-    if (!this.sessions.get(tenant)?.socket || !this.status(tenant).connected) await this.connect(tenant, 'Baileys');
+    await this.waitForBaileysConnection(tenant);
     const socket = this.sessions.get(tenant)?.socket;
     if (!socket || !this.status(tenant).connected) throw new Error('WhatsApp linked device is not connected.');
     const checked = await socket.onWhatsApp(`${number}@s.whatsapp.net`);
