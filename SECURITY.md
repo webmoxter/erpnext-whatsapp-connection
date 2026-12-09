@@ -19,3 +19,12 @@ QR payloads, authentication state, private PDFs, tenant names, or deployment det
 
 The project does not support unsolicited bulk messaging, recipient scraping,
 rate-limit evasion, or bypassing WhatsApp or Meta policies.
+# Independent private snapshots
+
+Delivery snapshots have distinct private storage URLs even when two users print
+identical PDF bytes. They retain the original PDF and attachment filename. This
+does not grant senders access to another user's delivery history or private files.
+Normal File validation still runs. Only this app's private delivery attachments
+use URL reference checks during rollback/deletion, so equal content at another
+URL cannot strand a blob and a shared URL is never removed while referenced.
+

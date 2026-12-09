@@ -2,6 +2,14 @@
 
 This project follows Semantic Versioning.
 
+## 0.1.8
+
+- Store each WhatsApp delivery PDF at an independent private URL, avoiding
+  cross-sender content deduplication permission failures.
+- Preserve original PDF bytes, attachment filenames and sender-only history
+  access; clean up snapshots by URL reference on rollback and deletion.
+- No recipient, role, retry, group-selection or gateway behavior changes.
+
 ## 0.1.7
 
 - Wait up to 20 seconds for a linked-device connection to open before sending
@@ -80,3 +88,4 @@ this preparation entry does not publish artifacts or claim live delivery proof.
 - Add public adapter contracts for custom documents, reports, and transports.
 - Add a private Unix-socket gateway with signed replay-resistant requests.
 - Add signed, immutable, checksummed release publication.
+
