@@ -31,6 +31,11 @@ has_permission = {
     ),
 }
 
+extend_doctype_class = {
+    "File": ["erpnext_whatsapp_connection.private_snapshots.WhatsAppSnapshotFileMixin"],
+}
+
 scheduler_events = {
     "cron": {"*/1 * * * *": ["erpnext_whatsapp_connection.outbound.scheduled_maintenance"]},
 }
+
