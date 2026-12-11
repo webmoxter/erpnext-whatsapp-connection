@@ -74,3 +74,7 @@ license and can alternatively use Meta's official WhatsApp Business Cloud API.
 Baileys is unofficial and may carry account-policy risk. This project prohibits
 bulk marketing, number scraping, anti-spam evasion, and sending without a valid
 business purpose and recipient consent.
+
+## Keyboard shortcut
+
+On any saved document supported by this app, **Alt + W** opens the same permission-checked WhatsApp composer as **Send by WhatsApp**. It does not queue or send a message until the user explicitly clicks **Send**. The shortcut is scoped to the active form and is part of the app, with regression coverage in CI.
