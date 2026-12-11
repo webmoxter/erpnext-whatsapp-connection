@@ -291,6 +291,40 @@ def setup_documents():
     return company, other, customer, invoice, user.name, password, editor.name, editor_password
 
 
+def check_private_snapshot_isolation(company, invoice, sender):
+    require_fixture_site()
+    from erpnext_whatsapp_connection.private_snapshots import save_private_snapshot
+    from frappe.utils import now_datetime
+
+    original = frappe.session.user
+    paths = []
+    names = []
+    pdf = frappe.get_print('Sales Invoice', invoice.name, 'Standard', doc=invoice, as_pdf=True)
+    try:
+        files = []
+        for user in ('Administrator', sender):
+            frappe.set_user(user)
+            history = frappe.get_doc({'doctype':HISTORY, 'status':'Failed', 'provider':'Linked Device',
+                'company':company.name, 'reference_type':'Document', 'reference_doctype':'Sales Invoice',
+                'reference_name':invoice.name, 'queued_at':now_datetime(),
+                'idempotency_key':'storage-check:' + secrets.token_hex(24)}).insert(ignore_permissions=True)
+            names.append(history.name)
+            file = save_private_snapshot('synthetic-invoice.pdf', pdf, HISTORY, history.name)
+            files.append(file)
+            paths.append(Path(file.get_full_path()))
+            assert paths[-1].read_bytes() == pdf and file.is_private
+            assert file.file_name == 'synthetic-invoice.pdf' and file.owner == user
+        assert files[0].file_url != files[1].file_url
+        assert not frappe.has_permission('File', 'read', doc=files[0])
+        assert frappe.has_permission('File', 'read', doc=files[1])
+        assert not frappe.has_permission('Journal Entry', 'write')
+    finally:
+        frappe.db.rollback()
+        assert all(not path.exists() for path in paths), 'Snapshot rollback retained a private blob'
+        assert all(not frappe.db.exists(HISTORY, name) for name in names)
+        frappe.set_user(original)
+
+
 def check_delivery(result, peer, *, expected_group=True):
     from erpnext_whatsapp_connection.outbound import TERMINAL_STATUSES
     primary = frappe.get_doc(HISTORY, result['name'])
@@ -355,6 +389,9 @@ def validate():
                 frappe.db.rollback()
                 settings.reload()
                 assert snapshot == [(row.name,row.company,row.group_id,row.enabled) for row in settings.company_groups]
+
+                stage('private_snapshot_sender_isolation_and_rollback')
+                check_private_snapshot_isolation(company, invoice, sender)
 
                 def queue_invoice():
                     frappe.set_user(sender)
@@ -498,3 +535,4 @@ def validate():
     finally:
         frappe.set_user(original_user)
         frappe.flags.in_test = original_test
+

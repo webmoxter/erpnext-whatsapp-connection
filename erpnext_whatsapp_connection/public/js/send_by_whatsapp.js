@@ -88,7 +88,7 @@ window.erpnext_whatsapp_connection = window.erpnext_whatsapp_connection || {};
           type: "POST",
           args,
           freeze: true,
-          freeze_message: __("Creating a private PDF snapshot and queueing delivery…"),
+          freeze_message: __("Creating a private PDF snapshot and queueing deliveryâ€¦"),
         });
         dialog.hide();
         const name = response.message?.name;
@@ -113,22 +113,40 @@ window.erpnext_whatsapp_connection = window.erpnext_whatsapp_connection || {};
 
   api.attach_document_button = function attachDocumentButton(frm) {
     if (!frm || frm.is_new() || frm.doc.__islocal) return;
-    frm.add_custom_button(__("Send by WhatsApp"), async () => {
-      const response = await frappe.call({
-        method: "erpnext_whatsapp_connection.api.prepare_document",
-        args: { doctype: frm.doctype, name: frm.docname },
-        freeze: true,
-      });
-      const context = response.message;
-      showDialog({
-        context,
-        kind: "document",
-        source: {
-          doctype: frm.doctype,
-          name: frm.docname,
-          source_modified: context.source_modified,
-        },
-      });
+    const openComposer = async () => {
+      if (frm.__whatsapp_composer_opening || window.cur_dialog) return;
+      frm.__whatsapp_composer_opening = true;
+      try {
+        const response = await frappe.call({
+          method: "erpnext_whatsapp_connection.api.prepare_document",
+          args: { doctype: frm.doctype, name: frm.docname },
+          freeze: true,
+        });
+        const context = response.message;
+        showDialog({
+          context,
+          kind: "document",
+          source: {
+            doctype: frm.doctype,
+            name: frm.docname,
+            source_modified: context.source_modified,
+          },
+        });
+      } finally {
+        frm.__whatsapp_composer_opening = false;
+      }
+    };
+    const button = frm.add_custom_button(__("Send by WhatsApp"), openComposer);
+    button?.attr("title", __("Send by WhatsApp (Alt+W)"));
+    frappe.ui.keys.add_shortcut({
+      shortcut: "alt+w",
+      description: __("Send by WhatsApp"),
+      page: frm.page,
+      ignore_inputs: true,
+      condition: () => window.cur_frm === frm && !frm.is_new()
+        && !frm.doc.__islocal && !window.cur_dialog
+        && !frm.__whatsapp_composer_opening,
+      action: () => { void openComposer(); },
     });
   };
 

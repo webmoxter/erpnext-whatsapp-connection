@@ -8,11 +8,11 @@ from html import escape
 import frappe
 from frappe import _
 from frappe.utils import cint, fmt_money, now_datetime
-from frappe.utils.file_manager import save_file
 from frappe.utils.pdf import get_pdf
 
 from erpnext_whatsapp_connection.adapters import document_adapter, report_adapter
 from erpnext_whatsapp_connection.permissions import require_sender
+from erpnext_whatsapp_connection.private_snapshots import save_private_snapshot
 
 
 HISTORY_DOCTYPE = "ERPNext WhatsApp Delivery History"
@@ -268,7 +268,7 @@ def _store_delivery(*, reference_type, recipient, message, pdf, filename, compan
             **values,
         }
     ).insert(ignore_permissions=True)
-    file_doc = save_file(filename, pdf, HISTORY_DOCTYPE, history.name, is_private=1)
+    file_doc = save_private_snapshot(filename, pdf, HISTORY_DOCTYPE, history.name)
     digest = hashlib.sha256(pdf).hexdigest()
     frappe.db.set_value(
         HISTORY_DOCTYPE,
@@ -481,3 +481,4 @@ def queue_report(report_name: str, filters, recipient: str, message: str, messag
         pdf=pdf,
         filename=f"{report_name}.pdf".replace("/", "-"),
     )
+

@@ -17,7 +17,7 @@ test('real composer script shows configured CC notice without accepting a caller
           source_modified: 'Synthetic original version', company_group_copy: enabled,
         } : { name: 'Synthetic delivery' } };
       },
-      ui: { Dialog: class {
+      ui: { keys: { add_shortcut() {} }, Dialog: class {
         constructor(options) {
           dialog = this;this.options = options;this.fields_dict = { message_template: { df: {} } };
         }

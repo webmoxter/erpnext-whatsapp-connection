@@ -1,6 +1,18 @@
+## 0.1.9
+
+- Add the native page-scoped Alt+W shortcut to open the existing document WhatsApp composer. Preserve server permission checks and explicit Send confirmation; prevent overlapping composer preparation and leave browser Ctrl+W unchanged.
+
 # Changelog
 
 This project follows Semantic Versioning.
+
+## 0.1.8
+
+- Store each WhatsApp delivery PDF at an independent private URL, avoiding
+  cross-sender content deduplication permission failures.
+- Preserve original PDF bytes, attachment filenames and sender-only history
+  access; clean up snapshots by URL reference on rollback and deletion.
+- No recipient, role, retry, group-selection or gateway behavior changes.
 
 ## 0.1.7
 
@@ -80,3 +92,4 @@ this preparation entry does not publish artifacts or claim live delivery proof.
 - Add public adapter contracts for custom documents, reports, and transports.
 - Add a private Unix-socket gateway with signed replay-resistant requests.
 - Add signed, immutable, checksummed release publication.
+

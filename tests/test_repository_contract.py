@@ -14,7 +14,7 @@ class RepositoryContractTest(unittest.TestCase):
     def test_stable_release_contract_is_present(self):
         version = (ROOT / "erpnext_whatsapp_connection" / "__init__.py").read_text()
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text()
-        self.assertIn('__version__ = "0.1.7"', version)
+        self.assertIn('__version__ = "0.1.9"', version)
         self.assertIn("isImmutable", workflow)
         self.assertIn("verify-release-tag.sh", workflow)
         self.assertIn("release-manifest.json", workflow)
@@ -89,7 +89,9 @@ class RepositoryContractTest(unittest.TestCase):
         self.assertIn('ptype="print"', api)
         self.assertIn("recipient not in allowed_numbers", api)
         self.assertIn("_validate_print_format", api)
-        self.assertIn("is_private=1", api)
+        self.assertIn("save_private_snapshot(filename, pdf, HISTORY_DOCTYPE, history.name)", api)
+        snapshots = (ROOT / "erpnext_whatsapp_connection" / "private_snapshots.py").read_text()
+        self.assertIn('"is_private": 1', snapshots)
         self.assertIn("hashlib.sha256(content).hexdigest()", outbound)
 
     def test_report_adapters_may_supply_a_validated_pdf_renderer(self):
@@ -158,3 +160,4 @@ class RepositoryContractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
