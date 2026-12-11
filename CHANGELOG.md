@@ -1,3 +1,7 @@
+## 0.1.9
+
+- Add the native page-scoped Alt+W shortcut to open the existing document WhatsApp composer. Preserve server permission checks and explicit Send confirmation; prevent overlapping composer preparation and leave browser Ctrl+W unchanged.
+
 # Changelog
 
 This project follows Semantic Versioning.
