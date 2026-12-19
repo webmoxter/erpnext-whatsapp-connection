@@ -151,8 +151,9 @@ window.erpnext_whatsapp_connection = window.erpnext_whatsapp_connection || {};
   };
 
   api.attach_report_button = function attachReportButton(reportName, report) {
-    if (!report?.page || report.page.__erpnext_whatsapp_button) return;
-    report.page.__erpnext_whatsapp_button = true;
+    if (!report?.page) return;
+    // Frappe clears the report toolbar before onload, but reuses the page.
+    // Its add_inner_button deduplicates the live toolbar and mobile menu by label.
     report.page.add_inner_button(__("Send by WhatsApp"), async () => {
       const filters = report.get_filter_values();
       const response = await frappe.call({
@@ -171,7 +172,15 @@ window.erpnext_whatsapp_connection = window.erpnext_whatsapp_connection || {};
   function attachCurrentReport() {
     const route = frappe.get_route() || [];
     if (route[0] !== "query-report" || !defaultReports.has(route[1])) return;
-    window.setTimeout(() => api.attach_report_button(route[1], frappe.query_report), 250);
+    const reportName = route[1];
+    window.setTimeout(() => {
+      const currentRoute = frappe.get_route() || [];
+      const report = frappe.query_report;
+      if (currentRoute[0] === "query-report" && currentRoute[1] === reportName
+          && report?.report_name === reportName) {
+        api.attach_report_button(reportName, report);
+      }
+    }, 250);
   }
 
   $(document).on("page-change", attachCurrentReport);
